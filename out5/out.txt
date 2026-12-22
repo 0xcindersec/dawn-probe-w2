@@ -1,0 +1,12 @@
+### DAWN PROBE9 START 2026-12-22T06:29:57Z
+Q no_origin    -> 403 {"error":"Request origin is not allowed."}
+Q route_empty  -> 400 {"error":"Invalid request body.","issues":["route.source: Invalid input: expected object, received undefined","route.destination: Invalid input: expected object, received undefined"]}
+Q route_ssrf   -> 400 {"error":"Invalid request body.","issues":["route.source: Invalid input: expected object, received undefined","route.destination: Invalid input: expected object, received undefined","route: Unrecognized keys: \"url\", \"tokenIn\", \"tokenOut\", \"chain\""]}
+Q route_mints  -> 400 {"error":"Invalid request body.","issues":["route.source: Invalid input: expected object, received undefined","route.destination: Invalid input: expected object, received undefined","route: Unrecognized keys: \"tokenIn\", \"tokenOut\", \"amountIn\""]}
+Q flat         -> 400 {"error":"Invalid request body.","issues":["route: Invalid input: expected object, received undefined","Unrecognized keys: \"tokenIn\", \"tokenOut\""]}
+Q prices       -> 200 {"sol":56.97,"eth":1465.11}
+Q prices_post  -> 405 
+Q loopscale_lend_noorigin  -> 403 {"error":"Request origin is not allowed."}
+Q loopscale_earn_noorigin  -> 403 {"error":"Request origin is not allowed."}
+Q indexer_post             -> 405 
+### DAWN PROBE9 DONE
