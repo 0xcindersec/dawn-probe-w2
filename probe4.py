@@ -30,6 +30,7 @@ def go(name, method, url, headers=None, data=None):
     code,hs,body,note=fetch(method,url,headers,data)
     show(name,code,hs,body,note); save(name+'.body',body); return code,hs,body
 API='https://api.infrastructure.finance'
+APP='https://app.infrastructure.finance'
 W='4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh'
 W2='9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'
 P('### DAWN PROBE4 START', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
@@ -206,6 +207,29 @@ try:
     save('solana_rpc_accounts.json', json.dumps(outs).encode())
 except Exception as e:
     P('K save err', repr(e)[:150])
+
+
+P('### L. directory fuzz + cache + project fields')
+for path in ['/admin/health','/internal','/internal/health','/debug/pprof','/actuator/health','/api/v1/project','/v1/project','/project/export','/vault/withdrawals','/vault/holders/all','/admin/export','/admin/audit','/admin/change-requests','/change-requests','/api/admin/me','/test','/version','/info','/ready','/live','/liveness','/readiness','/graphql','/graphql/','/admin/graphql','/swagger.json','/api-docs','/docs/openapi.json']:
+    code,hs,bb,note=fetch('GET',API+path)
+    P('L %-24s -> %s %s' % (path, code, bb[:100].decode('utf-8','replace').replace('\n',' ')))
+for path in ['/api/infrafi/health','/api/infrafi/project','/api/infrafi/openapi.json','/api/og','/api/health','/api/infrafi/project/metrics','/api/infrafi/vault/solana/nav']:
+    code,hs,bb,note=fetch('GET',APP+path)
+    P('L app %-34s -> %s %s' % (path, code, bb[:120].decode('utf-8','replace').replace('\n',' ')))
+for name,path in [('cache_quote1','/vault/withdrawals/quote?wallet='+W+'&amount=12345'),('cache_quote2','/vault/withdrawals/quote?wallet='+W+'&amount=12345'),('cache_points','/points/'+W),('cache_nav','/vault/solana/nav')]:
+    code,hs,bb,note=fetch('GET',API+path)
+    P('L %-14s -> %s age=%s cf-cache=%s cc=%s' % (name, code, hs.get('age'), hs.get('cf-cache-status'), hs.get('cache-control')))
+try:
+    code,hs,bb,note=fetch('GET',API+'/project')
+    projs=json.loads(bb)
+    P('L project count', len(projs), 'keys', sorted(projs[0].keys()))
+    nn=[p for p in projs if p.get('notes')]
+    P('L non-null notes:', len(nn), [str(p.get('notes'))[:120] for p in nn[:5]])
+    P('L statuses', sorted(set(str(p.get('status')) for p in projs)))
+    P('L largest project', max(projs, key=lambda p: len(json.dumps(p)))['id'], len(json.dumps(max(projs, key=lambda p: len(json.dumps(p))))))
+    P('L sample full project', json.dumps(projs[0])[:600])
+except Exception as e:
+    P('L proj err', repr(e)[:200])
 
 P('### DAWN PROBE4 DONE')
 LOG.close()
