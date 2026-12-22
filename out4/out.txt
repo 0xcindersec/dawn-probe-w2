@@ -1,0 +1,232 @@
+### DAWN PROBE4 START 2026-12-22T06:19:34Z
+### A. unauth admin GET sweep
+A /admin/admins                                           -> 401 {"message":"Unauthorized"}
+A /admin/arb/decisions                                    -> 401 {"message":"Unauthorized"}
+A /admin/arb/events                                       -> 401 {"message":"Unauthorized"}
+A /admin/arb/params                                       -> 401 {"message":"Unauthorized"}
+A /admin/arb/params/history                               -> 401 {"message":"Unauthorized"}
+A /admin/arb/pnl                                          -> 401 {"message":"Unauthorized"}
+A /admin/arb/routes                                       -> 401 {"message":"Unauthorized"}
+A /admin/arb/series                                       -> 401 {"message":"Unauthorized"}
+A /admin/arb/snapshot                                     -> 401 {"message":"Unauthorized"}
+A /admin/arb/status                                       -> 401 {"message":"Unauthorized"}
+A /admin/ccip/operator/orders                             -> 401 {"message":"Unauthorized"}
+A /admin/ccip/operator/orders/abc                         -> 401 {"message":"Unauthorized"}
+A /admin/ccip/operator/status                             -> 401 {"message":"Unauthorized"}
+A /admin/me                                               -> 401 {"message":"Unauthorized"}
+A /admin/monitor/alerts                                   -> 401 {"message":"Unauthorized"}
+A /admin/monitor/apy                                      -> 401 {"message":"Unauthorized"}
+A /admin/monitor/m0/orders                                -> 401 {"message":"Unauthorized"}
+A /admin/monitor/vault/moves                              -> 401 {"message":"Unauthorized"}
+A /building/00000000-0000-0000-0000-000000000000          -> 401 {"message":"Unauthorized"}
+A /change-request                                         -> 401 {"message":"Unauthorized"}
+A /infra/changes                                          -> 401 {"message":"Unauthorized"}
+A /infra/labels                                           -> 401 {"message":"Unauthorized"}
+A /kyc/wallets                                            -> 401 {"message":"Unauthorized"}
+A /kyc/wallets/4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh -> 401 {"message":"Unauthorized"}
+A /points/blacklist                                       -> 401 {"message":"Unauthorized"}
+A /points/epoch-snapshots                                 -> 401 {"message":"Unauthorized"}
+A /points/export                                          -> 401 {"message":"Unauthorized"}
+A /project/all                                            -> 401 {"message":"Unauthorized"}
+A /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/loans     -> 401 {"message":"Unauthorized"}
+A /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/building/full -> 401 {"message":"Unauthorized"}
+A /usdinfra/claim-preview                                 -> 401 {"message":"Unauthorized"}
+A /usdinfra/claims                                        -> 401 {"message":"Unauthorized"}
+A /usdinfra/swap/orders                                   -> 401 {"message":"Unauthorized"}
+A /usdinfra/target-apy                                    -> 401 {"message":"Unauthorized"}
+A /usdinfra/top-ups                                       -> 401 {"message":"Unauthorized"}
+A /usdinfra/yield                                         -> 401 {"message":"Unauthorized"}
+A /vault/holders                                          -> 401 {"message":"Unauthorized"}
+A /vault/holders/4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh -> 401 {"message":"Unauthorized"}
+A /vault/user-stats                                       -> 401 {"message":"Unauthorized"}
+A /vault/wallet_subscriptions                             -> 401 {"message":"Unauthorized"}
+A /admin/admins/1                                         -> 404 Oops! No route found for /admin/admins/1
+A /admin/arb/mode                                         -> 401 {"message":"Unauthorized"}
+### A2 auth path-normalization variants
+A2 slash      /admin/me/             -> 404 Oops! No route found for /admin/me/
+A2 upper      /ADMIN/me              -> 404 Oops! No route found for /ADMIN/me
+A2 dslash     //admin/me             -> 401 {"message":"Unauthorized"}
+A2 dot        /admin/./me            -> 401 {"message":"Unauthorized"}
+A2 pct        /admin/%6de            -> 404 Oops! No route found for /admin/%6de
+A2 semis      /admin/me;x=1          -> 404 Oops! No route found for /admin/me;x=1
+A2 trail      /admin/admins/         -> 404 Oops! No route found for /admin/admins/
+A2 pctslash   /admin%2fme            -> 404 Oops! No route found for /admin%2fme
+### B. unauth admin mutations
+B post_admin   POST /admin/admins                                                     -> 401 {"message":"Unauthorized"}
+B put_proj     PUT /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7                      -> 401 {"message":"Unauthorized"}
+B post_val     POST /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/valuation/post      -> 401 {"message":"Unauthorized"}
+B post_borrow  POST /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/loan/borrow-proposal -> 401 {"message":"Unauthorized"}
+B post_deal    POST /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/deal/submit         -> 401 {"message":"Unauthorized"}
+B del_proj     DELETE /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7                   -> 401 {"message":"Unauthorized"}
+### C. webhook signature checks
+C slack_nohdr      -> 401 
+C slack_badsig     -> 401 
+C slack_emptysig   -> 401 
+C slack_nosig_ts   -> 401 
+C sumsub_nohdr     -> 401 
+C sumsub_baddigest -> 401 
+C sumsub_empty     -> 401 
+### D. /admin/refresh
+D refresh_none   -> 401 {"message":"Unauthorized"}
+D refresh_bad    -> 401 {"message":"Unauthorized"}
+### E. KYC session signature-binding tests
+generated wallet A: 9Mnomr2JzVdrQCvKSXNf8Y426aKHVcj83RrFay36MLXr
+E challenge A -> 200 {"nonce":"0f4b728d9e07442ebbf725fb1a7d1dfa","message":"https://app.infrastructure.finance asks you to prove you own this wallet to verify it for instant withdrawals.\n\nWallet: 9Mnomr2JzVdrQCvKSXNf8Y426aKHVcj83RrFay36MLXr\nNonce: 0f4b728d9e07442ebbf725fb1a7d1dfa\nExpires: 2026-12-22T06:24:46.9494280
+E baseline session(A sig A) -> 200 {"token":"_act-jwt-eyJhbGciOiJub25lIn0.eyJqdGkiOiJfYWN0LTYyMTMyYjFkLWJmNjUtNDA5OS05Mjc3LTE5YmY0OWZiMDZlNi12MiIsInVybCI6Imh0dHBzOi8vYXBpLnN1bXN1Yi5jb20ifQ.-v2","level":"individual"}
+E replay same request -> 401 {"message":"Unauthorized"}
+E cross-wallet: B challenge signed by A, wallet=B -> 401 {"message":"Unauthorized"}
+E wallet-field mismatch (nonce A, wallet B) -> 401 {"message":"Unauthorized"}
+E wrong-message sig -> 401 {"message":"Unauthorized"}
+E level=basic -> 400 {"message":"Bad request: Failed to deserialize the JSON body into the target type: level: unknown variant `basic`, expected `individual` or `company` at line 1 column 75"}
+### F. misc probes
+F wdq_u64      -> 200 {"kyc_status":"none","wallet_whitelisted":false,"mode":"instant","quote":{"requested_principal":"18446744073709551615","instant_principal":"6306228189698","queued_principal":"18446737767481361917","fee_bps":200,"fee_principal":"126124563794","liquidity_after_bps":1000},"withdraw_cap":{"remaining":"987428675726","resets_at":"2026-12-23T00:01:43Z"},"over_withdraw_cap":true,"virtual_price":1.02289578
+F wdq_i64      -> 200 {"kyc_status":"none","wallet_whitelisted":false,"mode":"instant","quote":{"requested_principal":"9223372036854775807","instant_principal":"6306228187424","queued_principal":"9223365730626588383","fee_bps":200,"fee_principal":"126124563749","liquidity_after_bps":1000},"withdraw_cap":{"remaining":"987428675726","resets_at":"2026-12-23T00:01:43Z"},"over_withdraw_cap":true,"virtual_price":1.0228957826
+F wdq_1e20     -> 500 {"message":"An internal server error occurred"}
+F meta_other   -> 200 {"name":"DAWN Deal - 0068-divine-dove-hovers","symbol":"DAWNDEAL","description":"DAWN USD.infra credit vault deal for 0068-divine-dove-hovers (SPV 0068).","image":"https://images.cryptorank.io/coins/andrena_dawn1745583654467.png","external_url":"https://infrastructure.finance/projects/8ee15173-b7c1-4622-9b5a-5fa3e2f7580c","seller_fee_basis_points":0,"attributes":[{"trait_type":"project_id","value"
+F bld_other    -> 200 []
+F navhist_3650 -> 200 {"exchange_rate_pct_change_30d":2.297930005721334,"utilization_rate_pct_change_30d":2303100.3171075825,"cumulative_yield_pct_change_30d":null,"apy_pct_change_30d":3835521.8376724506,"items":[{"date":"2026-09-19","net_asset_value":500.0,"outstanding_principal":30.0,"dry_powder":500.0,"interest_profit":0.0,"interest_accrued":0.0,"donations":0.0,"capital_basis":500.0,"shares_outstanding":500.0,"excha
+F navhist_3651 -> 422 {"message":"Validation error in request body, days: Validation error: range [{\"max\": Number(3650), \"value\": Number(3651), \"min\": Number(1)}]","errors":{"days":[{"code":"range","message":null,"params":{"max":3650,"value":3651,"min":1}}]}}
+### G. LEAD ASK 1: admin auth-bypass path/header tricks
+G p_slash            /project/all/                                      -> 404 Oops! No route found for /project/all/
+G p_dslash           //project/all                                      -> 401 {"message":"Unauthorized"}
+G p_dot              /./project/all                                     -> 401 {"message":"Unauthorized"}
+G p_dotdot           /project/../project/all                            -> 401 {"message":"Unauthorized"}
+G p_pct              /project%2fall                                     -> 404 Oops! No route found for /project%2fall
+G p_upper            /PROJECT/all                                       -> 404 Oops! No route found for /PROJECT/all
+G p_slash_uuid       /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/     -> 404 Oops! No route found for /project/d9e9725c-fb56-4852-b476-71ec5d4e2cc7/
+G p_holders_slash    /vault/holders/                                    -> 404 Oops! No route found for /vault/holders/
+G hdr xorig        /project/all -> 401 {"message":"Unauthorized"}
+G hdr xrewrite     /project/all -> 401 {"message":"Unauthorized"}
+G hdr xff          /project/all -> 401 {"message":"Unauthorized"}
+G hdr xfhost       /project/all -> 401 {"message":"Unauthorized"}
+G hdr xauth_empty  /project/all -> 401 {"message":"Unauthorized"}
+G hdr xauth_null   /project/all -> 401 {"message":"Unauthorized"}
+G hdr xauth_undef  /project/all -> 401 {"message":"Unauthorized"}
+G hdr bearer_null  /project/all -> 401 {"message":"Unauthorized"}
+G hdr cookie_null  /project/all -> 401 {"message":"Unauthorized"}
+G hdr xff_admin    /project/all -> 401 {"message":"Unauthorized"}
+G hdr all_headers  /project/all -> 401 {"message":"Unauthorized"}
+G app app_pa             /api/project/all               -> 404 31919 <!DOCTYPE html><html lang="en" class="dark"><head><meta charSet="utf-8"/><meta n
+G app app_apa            /api/api/project/all           -> 404 31927 <!DOCTYPE html><html lang="en" class="dark"><head><meta charSet="utf-8"/><meta n
+G app app_infrafi_pa     /api/infrafi/project/all       -> 401 26 {"message":"Unauthorized"}
+G app app_infrafi_admins /api/infrafi/admin/admins      -> 401 26 {"message":"Unauthorized"}
+G post_proj_trick    POST /project/                 -> 404 Oops! No route found for /project/
+G put_via_post       POST /admin/admins             -> 401 {"message":"Unauthorized"}
+### H. LEAD ASK 2: kyc/withdrawal extra
+H kyc_path_w     /kyc/status/4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh     -> 404 Oops! No route found for /kyc/status/4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh
+H wdq_trav       /vault/withdrawals/quote?wallet=../../etc/passwd&amount=1    -> 422 {"message":"Invalid public key"}
+H wdq_url        /vault/withdrawals/quote?wallet=http://169.254.169.254/&amou -> 422 {"message":"Invalid public key"}
+H wdq_sqli2      /vault/withdrawals/quote?wallet=%27%20OR%201%3D1--&amount=1  -> 422 {"message":"Invalid public key"}
+### I. LEAD ASK 3: public data loops
+I projects 48
+I building c4db5562-7d2f-4083-bef1-1d97eb19fdbc size 1681 [{"id":"08cbef16-b86e-4d80-8fb5-bd1af884caac","project_id":"c4db5562-7d2f-4083-bef1-1d97eb19fdbc","name":"0065-blissful-fountain-splashes_building","backhaul":"6G","uptime":"99.99%","plan":{"_rendered
+I building f57995e3-ebcd-47aa-a93b-4aaa88b01ed5 size 1606 [{"id":"8bf01b4e-b78e-4c4d-802c-00f72dac3064","project_id":"f57995e3-ebcd-47aa-a93b-4aaa88b01ed5","name":"0064-fresh-lizard-coasts_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building aa845d88-ab6a-4937-b638-93fb7525af51 size 1457 [{"id":"1bbd6592-cde7-4e24-91af-e7bb77150f16","project_id":"aa845d88-ab6a-4937-b638-93fb7525af51","name":"0062-fancy-drift-perches_building","backhaul":"1G Circuit","uptime":"99.9999%","plan":{"_rende
+I building f1af3fb9-1fbc-4fda-a1f8-c2fe9b488301 size 2047 [{"id":"f5aaf969-b322-4475-86f0-6c5d80125703","project_id":"f1af3fb9-1fbc-4fda-a1f8-c2fe9b488301","name":"0061-plush-buck-ignites_building","backhaul":"1G Circuit","uptime":"99.9999%","plan":{"_render
+I building 82fef88b-c4ab-4cbf-ab2b-4f598334e48a size 1671 [{"id":"c0030202-1887-4809-a9d3-49084daec84e","project_id":"82fef88b-c4ab-4cbf-ab2b-4f598334e48a","name":"0060-sage-reed-spirals_building","backhaul":"2G Circuit","uptime":"99.9%","plan":{"_rendered":
+I building 165d4f10-48a4-4603-a287-7b132ff1ea98 size 1663 [{"id":"7fcb9014-765f-4b51-8526-921ab086d4ff","project_id":"165d4f10-48a4-4603-a287-7b132ff1ea98","name":"0056-lean-robin-shimmers_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building bdddb1df-a8d0-4d31-89f2-2736e838fdc6 size 1838 [{"id":"466d9354-0cf0-4af2-a578-66a1be8119b7","project_id":"bdddb1df-a8d0-4d31-89f2-2736e838fdc6","name":"0055-dusky-branch-shimmers_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{
+I building db4afd86-d278-439c-a6df-e05c7f74ffe6 size 2225 [{"id":"67ce066c-c441-4d8d-a2cf-ff7a5c7b1f54","project_id":"db4afd86-d278-439c-a6df-e05c7f74ffe6","name":"0054-pastel-egret-notches_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"
+I building b1ad2691-64c0-43e8-8034-d21d57f941ae size 1990 [{"id":"fad4e218-62d3-4b25-83fc-0352e4b8dee3","project_id":"b1ad2691-64c0-43e8-8034-d21d57f941ae","name":"0043-mighty-oak-stands_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"bui
+I building 059a77e9-f8e2-4775-9454-310ea65b384c size 2726 [{"id":"40b7a168-d164-4380-87c3-1c27781c987f","project_id":"059a77e9-f8e2-4775-9454-310ea65b384c","name":"00042-zesty-citrus-zings_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building 0aa2a9c4-7234-4f6b-923d-93b5d4ae6109 size 3098 [{"id":"0d293b30-059c-4a5a-ba22-5d2f0eb2e06b","project_id":"0aa2a9c4-7234-4f6b-923d-93b5d4ae6109","name":"0041-witty-lark-sings_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"buil
+I building 7fedc667-71cc-43c9-b4c8-e4af4b2f76dc size 1457 [{"id":"0f338444-6b21-4e33-bba7-a3ebd3a41b7f","project_id":"7fedc667-71cc-43c9-b4c8-e4af4b2f76dc","name":"0040-tranquil-fjord-mirrors_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":
+I building 6c4fa729-8bb1-4b83-84ed-8cf9f5ee4bd5 size 1729 [{"id":"1187f2fe-2cd2-48a2-8ab2-3310d901da9c","project_id":"6c4fa729-8bb1-4b83-84ed-8cf9f5ee4bd5","name":"0039-spry-ferret-darts_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"bui
+I building 88c6ceb2-9a09-4dd3-8dfa-d66e1688bdc3 size 1989 [{"id":"d6a7ad71-08a5-4a69-a685-ff105095e319","project_id":"88c6ceb2-9a09-4dd3-8dfa-d66e1688bdc3","name":"0038-radiant-prairie-glimmers_building","backhaul":"1G Circuit","uptime":"99.9999%","plan":{"_
+I building c3befb93-219d-4161-a211-5e2361bdb299 size 1674 [{"id":"a15463b4-25e9-4da6-b18b-d18c5a109ce6","project_id":"c3befb93-219d-4161-a211-5e2361bdb299","name":"0037-plucky-robin-hops_building","backhaul":"1G Circuit","uptime":"99.9999%","plan":{"_rendere
+I building f63a7cbc-6014-46ed-9bce-aff56d99c4da size 1519 [{"id":"b4d4e0cc-46dc-4649-9c11-8190fe4c93c6","project_id":"f63a7cbc-6014-46ed-9bce-aff56d99c4da","name":"0036-jolly-brook-babbles_building","backhaul":"2G Circuit","uptime":"99.9999%","plan":{"_rende
+I building 90417c8f-cc33-47d8-8d07-1714f717370c size 1629 [{"id":"5955fa98-3dbb-4311-8364-f14e95f238a5","project_id":"90417c8f-cc33-47d8-8d07-1714f717370c","name":"0034-golden-dune-slides_building","backhaul":"2G Circuit","uptime":"99.9999%","plan":{"_render
+I building e6c1ae07-5dce-4ed6-bcfc-6cac7875d9e0 size 1488 [{"id":"e8238044-89dc-4c1f-b059-46d52357069c","project_id":"e6c1ae07-5dce-4ed6-bcfc-6cac7875d9e0","name":"0071-sturdy-falcon-founds_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"
+I building 5f9f587c-8edf-4045-b79e-b582aca881b8 size 1879 [{"id":"492af4e4-5f62-4f61-9a66-a77928e944bb","project_id":"5f9f587c-8edf-4045-b79e-b582aca881b8","name":"0070-misty-egret-churns_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"bu
+I building 8449e22f-e320-4cda-b3cf-d0f1b655136a size 1940 [{"id":"838612b9-5670-4a99-800d-734858a56111","project_id":"8449e22f-e320-4cda-b3cf-d0f1b655136a","name":"0074-toasty-prairie-flares_building","backhaul":"10G","uptime":"99.9999%","plan":{"_rendered":
+I building bfa403d1-3fa9-47cc-baf4-1ee98162c62c size 1575 [{"id":"fb46b71b-7364-4d75-829b-e694cc374f90","project_id":"bfa403d1-3fa9-47cc-baf4-1ee98162c62c","name":"0073-velvet-channel-brightens_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendere
+I building 616570ae-89af-44f0-81eb-3826bbc7fba1 size 1446 [{"id":"72e09b84-269c-48ce-9c2e-8b0465d9c42f","project_id":"616570ae-89af-44f0-81eb-3826bbc7fba1","name":"0033-frosty-pine-whispers_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"
+I building e5e74606-6567-4c35-99d2-bae5bc582f1a size 1564 [{"id":"5a76e4ca-02f9-41f5-9574-e30ab3790ae0","project_id":"e5e74606-6567-4c35-99d2-bae5bc582f1a","name":"0032-daring-kite-loops_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"bui
+I building 63cbaddb-111b-4f12-a160-34a2359e51a3 size 1936 [{"id":"2e9c88ae-b0b2-42b9-b520-5f6b771d593d","project_id":"63cbaddb-111b-4f12-a160-34a2359e51a3","name":"0027-silver-current-swells_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered":
+I building 49366418-dc2e-447d-b700-8b415e28cc59 size 2363 [{"id":"b3dac3ad-8e6c-4b35-bfd8-a1dfaf1dc53f","project_id":"49366418-dc2e-447d-b700-8b415e28cc59","name":"0028-quirky-pebble-skips_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered":{"
+I building fee9cfff-c1c2-4299-b826-956ec00bcd78 size 3527 [{"id":"ffb3f21e-bd6e-407b-8e90-5dc5157b7ced","project_id":"fee9cfff-c1c2-4299-b826-956ec00bcd78","name":"0029-brisk-thistle-sways_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building c21459c7-f50f-4315-bd12-61f5fece2931 size 1573 [{"id":"8e4c5bc9-e47e-4b88-962e-0498f825a6eb","project_id":"c21459c7-f50f-4315-bd12-61f5fece2931","name":"0030-noble-falcon-perches_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"
+I building c6f82ff9-b17e-4ce2-af5d-18e38b3e7657 size 1632 [{"id":"59a2c83c-133d-4429-b7d9-7de2776f351b","project_id":"c6f82ff9-b17e-4ce2-af5d-18e38b3e7657","name":"0031-cozy-hearth-crackles_building","backhaul":"10G Circuit","uptime":"99.9999%","plan":{"_ren
+I building 139b871a-d8af-4450-8c0a-9449cae1164a size 1711 [{"id":"4d0dc0e2-992d-4d91-8b73-7be7c1a9b257","project_id":"139b871a-d8af-4450-8c0a-9449cae1164a","name":"0023-serene-orchard-blooms_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{
+I building 430e5d41-9602-4dfa-9228-2b6e5cd1fc9b size 4547 [{"id":"37d7701a-f568-43bf-8d5f-9391684d6770","project_id":"430e5d41-9602-4dfa-9228-2b6e5cd1fc9b","name":"0024-amber-lantern-flickers_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered"
+I building 766d084e-20a9-4a3b-8ecc-18f84fd67ef3 size 1753 [{"id":"cb34effe-4427-41f8-8ee9-27871c152d80","project_id":"766d084e-20a9-4a3b-8ecc-18f84fd67ef3","name":"0025-cosmic-signal-pulses_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"
+I building 299461c6-d488-47d8-b898-d6de541567a0 size 1606 [{"id":"b647984b-6e54-422a-8c09-299e6c5dd069","project_id":"299461c6-d488-47d8-b898-d6de541567a0","name":"0026-rustic-timber-creaks_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered":{
+I building d140cc80-f2ac-423a-903a-d97bd36af326 size 1666 [{"id":"fe5c1555-a219-4309-8fb5-19f4f3012639","project_id":"d140cc80-f2ac-423a-903a-d97bd36af326","name":"0022-eager-piston-fires_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building 6c07b53a-2f06-4893-81ea-dd2a796d2c19 size 1612 [{"id":"1900fc3e-54bd-482a-a28f-52633d0967b2","project_id":"6c07b53a-2f06-4893-81ea-dd2a796d2c19","name":"0021-loyal-beacon-shines_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building c801daa3-56dc-44fa-a1d1-95c42c740e34 size 1552 [{"id":"1d5921b9-d46f-4f31-87c3-52c63301efba","project_id":"c801daa3-56dc-44fa-a1d1-95c42c740e34","name":"0020-crisp-glacier-melts_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building c9da7d77-9e02-49ae-9874-3dd67bebec90 size 1809 [{"id":"6f71f5f2-2ad7-4718-9192-6b11def3d7cd","project_id":"c9da7d77-9e02-49ae-9874-3dd67bebec90","name":"0018-vivid-comet-streaks_building","backhaul":"2G Circuit","uptime":"99.9999%","plan":{"_rende
+I building 2f874acd-27d7-42fb-9ee2-b42e71431f80 size 1485 [{"id":"1102c5e5-d599-43e5-a40d-8a9e70388c0a","project_id":"2f874acd-27d7-42fb-9ee2-b42e71431f80","name":"0017-steady-compass-points_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{
+I building dfdb6e85-5086-4b87-8d9a-b7585e0af483 size 1701 [{"id":"24dfb52b-b847-468d-afeb-565fc54a8834","project_id":"dfdb6e85-5086-4b87-8d9a-b7585e0af483","name":"0016-rugged-boulders-rolls_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered":
+I building 358d1bcb-5605-46b5-820f-01b5a8004ae5 size 1549 [{"id":"10068237-08a1-4828-b2a3-833881650802","project_id":"358d1bcb-5605-46b5-820f-01b5a8004ae5","name":"0015-mellow-lagoon-shifts_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"
+I building b8128d8c-0463-4570-adc1-9b95bc6883c5 size 1935 [{"id":"f94c9b70-425d-4d39-94d5-678574ba762b","project_id":"b8128d8c-0463-4570-adc1-9b95bc6883c5","name":"0013-sturdy-anchor-holds_building","backhaul":"2G Circuit","uptime":"99.9999%","plan":{"_rende
+I building 0a8b7180-65cb-4bcb-9468-7176e8e12660 size 1642 [{"id":"1949a8dc-02fe-4d86-9ced-49d38213d2ab","project_id":"0a8b7180-65cb-4bcb-9468-7176e8e12660","name":"0012-lucky-maple-bends_building","backhaul":"60G","uptime":"99.9999%","plan":{"_rendered":{"bu
+I building a9b395de-9cd3-4114-bcb8-987e3d1ea13f size 1652 [{"id":"00ab7f16-ac6d-4001-8174-a38f8d5c6c69","project_id":"a9b395de-9cd3-4114-bcb8-987e3d1ea13f","name":"0011-gentle-canyon-wakes_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"b
+I building 15183feb-9ab4-4eb4-a1a3-998717d04a9c size 1354 [{"id":"4f39c667-8a0e-41ed-a5da-b00fede79a03","project_id":"15183feb-9ab4-4eb4-a1a3-998717d04a9c","name":"0009-sharp-quartz-lands_building","backhaul":"1G Circuit","uptime":null,"plan":{"_rendered":{"
+I building 5b9a2142-964d-462a-b2bc-9e0cd8a673b6 size 1863 [{"id":"76371bef-7370-4d3a-915b-9655889abf4e","project_id":"5b9a2142-964d-462a-b2bc-9e0cd8a673b6","name":"0008-warm-ember-turns_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"buil
+I building 180e25ca-8285-417d-8392-cba2206273a8 size 1661 [{"id":"cb4a1f3c-477f-4a78-89e2-35571debd8d1","project_id":"180e25ca-8285-417d-8392-cba2206273a8","name":"0007-bold-summit-soars_building","backhaul":"6G","uptime":"99.9999%","plan":{"_rendered":{"bui
+I metadata 200: 48  buildings non-empty: 45 total bytes 84020
+I pts_sqli1  /points/%27%20OR%201%3D1--               -> 200 {"summary":{"id":"00000000-0000-0000-0000-000000000000","user_wallet":"' OR 1=1--","season_id":"5ecda0ac-483e-4961-b5c6-339614dc8b52","total_points":0
+I pts_sqli2  /points/1%20UNION%20SELECT%20null--      -> 200 {"summary":{"id":"00000000-0000-0000-0000-000000000000","user_wallet":"1 UNION SELECT null--","season_id":"5ecda0ac-483e-4961-b5c6-339614dc8b52","tota
+I pts_slash  /points/a/b                              -> 404 Oops! No route found for /points/a/b
+I pts_xss    /points/%3Cscript%3Ealert(1)%3C/script%3E -> 404 Oops! No route found for /points/%3Cscript%3Ealert(1)%3C/script%3E
+I rank_sqli  /points/leaderboard/rank/%27%20OR%201%3D1-- -> 200 {"wallet":"' OR 1=1--","rank":null,"total_points":0.0}
+### J. LEAD ASK 4: OPTIONS/TRACE
+J opt_login      OPTIONS /admin/login   -> 200 allow=['POST'] acao=None
+J trace_project  TRACE  /project       -> 405 allow=None acao=None
+   body: <html> <head><title>405 Not Allowed</title></head> <body> <center><h1>405 Not Allowed</h1></center> <hr><center>cloudflare</center> </body> </html> <!-- a padding to disable MSIE and Chrome fri
+J trace_admin    TRACE  /admin/me      -> 405 allow=None acao=None
+   body: <html> <head><title>405 Not Allowed</title></head> <body> <center><h1>405 Not Allowed</h1></center> <hr><center>cloudflare</center> </body> </html> <!-- a padding to disable MSIE and Chrome fri
+J opt_root       OPTIONS /              -> 200 allow=['GET,HEAD'] acao=None
+### K. Solana RPC via runner
+K mint     dawn7ZUF7h7a -> 403  {"jsonrpc":"2.0","error":{"code": 403,"message":"This request has a browser User-Agent but not the headers that a browser sends. Send the real User-Agent of your client."}, "id": 1 } 
+
+K vault1   EZ8sq2FNnmqQ -> 403  {"jsonrpc":"2.0","error":{"code": 403,"message":"This request has a browser User-Agent but not the headers that a browser sends. Send the real User-Agent of your client."}, "id": 1 } 
+
+K vault2   4rXteUmbxiXv -> 403  {"jsonrpc":"2.0","error":{"code": 403,"message":"This request has a browser User-Agent but not the headers that a browser sends. Send the real User-Agent of your client."}, "id": 1 } 
+
+### L. directory fuzz + cache + project fields
+L /admin/health            -> 404 Oops! No route found for /admin/health
+L /internal                -> 404 Oops! No route found for /internal
+L /internal/health         -> 404 Oops! No route found for /internal/health
+L /debug/pprof             -> 404 Oops! No route found for /debug/pprof
+L /actuator/health         -> 404 Oops! No route found for /actuator/health
+L /api/v1/project          -> 404 Oops! No route found for /api/v1/project
+L /v1/project              -> 404 Oops! No route found for /v1/project
+L /project/export          -> 401 {"message":"Unauthorized"}
+L /vault/withdrawals       -> 404 Oops! No route found for /vault/withdrawals
+L /vault/holders/all       -> 401 {"message":"Unauthorized"}
+L /admin/export            -> 404 Oops! No route found for /admin/export
+L /admin/audit             -> 404 Oops! No route found for /admin/audit
+L /admin/change-requests   -> 404 Oops! No route found for /admin/change-requests
+L /change-requests         -> 404 Oops! No route found for /change-requests
+L /api/admin/me            -> 404 Oops! No route found for /api/admin/me
+L /test                    -> 404 Oops! No route found for /test
+L /version                 -> 404 Oops! No route found for /version
+L /info                    -> 404 Oops! No route found for /info
+L /ready                   -> 404 Oops! No route found for /ready
+L /live                    -> 404 Oops! No route found for /live
+L /liveness                -> 404 Oops! No route found for /liveness
+L /readiness               -> 404 Oops! No route found for /readiness
+L /graphql                 -> 404 Oops! No route found for /graphql
+L /graphql/                -> 404 Oops! No route found for /graphql/
+L /admin/graphql           -> 404 Oops! No route found for /admin/graphql
+L /swagger.json            -> 404 Oops! No route found for /swagger.json
+L /api-docs                -> 404 Oops! No route found for /api-docs
+L /docs/openapi.json       -> 404 Oops! No route found for /docs/openapi.json
+L app /api/infrafi/health                -> 200 OK
+L app /api/infrafi/project               -> 200 [{"id":"d9e9725c-fb56-4852-b476-71ec5d4e2cc7","spv_id":"0076","name":"0076-lofty-plum-whirls","description":"Regional IS
+L app /api/infrafi/openapi.json          -> 200 {"components":{"securitySchemes":{"adminToken":{"description":"Admin JWT. A full-scope session token for the API proper;
+L app /api/og                            -> 404 <!DOCTYPE html><html lang="en" class="dark"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-wid
+L app /api/health                        -> 404 <!DOCTYPE html><html lang="en" class="dark"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-wid
+L app /api/infrafi/project/metrics       -> 200 [{"project_id":"059a77e9-f8e2-4775-9454-310ea65b384c","deployed_value":29953.005387,"yield_rate":0.2,"planned_principal"
+L app /api/infrafi/vault/solana/nav      -> 200 {"vault_id":"4877b7d9-c719-5465-958e-f6deb1305e1b","vault_name":"DAWN sUSD.infra Vault","snapshot_date":"2026-12-22T06:2
+L cache_quote1   -> 200 age=None cf-cache=['DYNAMIC'] cc=None
+L cache_quote2   -> 200 age=None cf-cache=['DYNAMIC'] cc=None
+L cache_points   -> 200 age=None cf-cache=['DYNAMIC'] cc=None
+L cache_nav      -> 200 age=None cf-cache=['DYNAMIC'] cc=None
+L project count 48 keys ['country', 'created_at', 'description', 'id', 'launch_date', 'name', 'notes', 'planned_principal', 'spv_id', 'state', 'status', 'types']
+L non-null notes: 0 []
+L statuses ['ACTIVE', 'DUE_DILIGENCE', 'NETWORK_ACTIVATION']
+L largest project d9e9725c-fb56-4852-b476-71ec5d4e2cc7 401
+L sample full project {"id": "d9e9725c-fb56-4852-b476-71ec5d4e2cc7", "spv_id": "0076", "name": "0076-lofty-plum-whirls", "description": "Regional ISP acquisition with an accretive and profitable operating model.", "types": ["ISP_ACQUISITION"], "status": "DUE_DILIGENCE", "state": null, "country": null, "launch_date": "2026-10-01", "notes": null, "planned_principal": 1300000.0, "created_at": "2026-09-30T18:47:48.454587Z"}
+### DAWN PROBE4 DONE
