@@ -20,28 +20,23 @@ def fetch(method, url, headers=None, data=None, timeout=25):
     return code, hs, body, 'ok'
 APP='https://app.infrastructure.finance'
 ORIG={'Origin':APP}
-P('### DAWN PROBE8 START', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
-addrs={'vault_4rX':'4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh','vault_EZ8':'EZ8sq2FNnmqQo254irAMGNp7c6B7DPuKh22SyXAwuXSn','mint_dawn':'dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL','addr_4X9':'4X9oEExyxYVzWzXWame931CCAF7XbgCbp9ZKg4ECW4Hi','addr_Am4':'Am4facCvkQkHjwSArPX8Jqxs1ss14XMoC8JkTV3BDG95','loopscale_prog':'1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78'}
-rpc_res={}
-for nm,ad in addrs.items():
-    body=json.dumps({'jsonrpc':'2.0','id':1,'method':'getAccountInfo','params':[ad,{'encoding':'base64','commitment':'confirmed'}]}).encode()
-    code,hs,bb,note=fetch('POST',APP+'/api/rpc/solana/mainnet',dict(ORIG,**{'Content-Type':'application/json'}),body)
-    P('A %-14s -> %s len=%d' % (nm, code, len(bb)))
-    rpc_res[nm]={'addr':ad,'status':code,'body':bb.decode('utf-8','replace')}
-    open(FILES+'/rpc-proxy-%s.json'%nm,'w').write(bb.decode('utf-8','replace'))
-json.dump(rpc_res, open(FILES+'/rpc-proxy-all.json','w'))
-P('### B. rate limit + XFF spoof test (getVersion loop)')
-for i in range(12):
-    code,hs,bb,note=fetch('POST',APP+'/api/rpc/solana/mainnet',dict(ORIG,**{'Content-Type':'application/json'}),b'{"jsonrpc":"2.0","id":1,"method":"getVersion","params":[]}')
-    P('B %02d -> %s %s' % (i, code, bb[:80].decode('utf-8','replace').replace('\n',' ')))
-    if code==429: break
-for nm,h in [('xff1',{'X-Forwarded-For':'8.8.8.1'}),('xff2',{'X-Forwarded-For':'8.8.8.2'}),('cfip',{'CF-Connecting-IP':'8.8.8.3'}),('xreal',{'X-Real-IP':'8.8.8.4'}),('none',{})]:
-    hh=dict(ORIG); hh.update(h); hh['Content-Type']='application/json'
-    code,hs,bb,note=fetch('POST',APP+'/api/rpc/solana/mainnet',hh,b'{"jsonrpc":"2.0","id":1,"method":"getVersion","params":[]}')
-    P('B %-6s -> %s %s' % (nm, code, bb[:100].decode('utf-8','replace').replace('\n',' ')))
-P('### C. origin gate presence-only on other app api routes')
-for nm,u,h in [('orders_evil_origin','/api/orders/status?sender=4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh',{'Origin':'https://evil.example'}),('orders_x_origin','/api/orders/status?sender=4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh',{'Origin':'x'}),('positions_evil','/api/loopscale/positions',{'Origin':'https://evil.example'})]:
-    code,hs,bb,note=fetch('POST' if 'positions' in u else 'GET',APP+u,dict(h,**{'Content-Type':'application/json'}),b'{"wallet":"4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh"}' if 'positions' in u else None)
-    P('C %-20s -> %s %s' % (nm, code, bb[:150].decode('utf-8','replace').replace('\n',' ')))
-P('### DAWN PROBE8 DONE')
+W='4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh'
+MINT='dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL'
+P('### DAWN PROBE9 START', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
+posts=[('no_origin',{}, {'route':{},'amountIn':'1','sender':W,'recipient':W}),
+ ('route_empty',ORIG, {'route':{},'amountIn':'1','sender':W,'recipient':W}),
+ ('route_ssrf',ORIG, {'route':{'url':'http://169.254.169.254/','tokenIn':'http://169.254.169.254/','tokenOut':'http://169.254.169.254/','chain':'solana'},'amountIn':'1','sender':W,'recipient':W}),
+ ('route_mints',ORIG, {'route':{'tokenIn':MINT,'tokenOut':'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','amountIn':'1000000'},'amountIn':'1','sender':W,'recipient':W}),
+ ('flat',ORIG, {'tokenIn':MINT,'tokenOut':'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','amountIn':'1','sender':W,'recipient':W})]
+for nm,h,b in posts:
+    hh=dict(h); hh['Content-Type']='application/json'
+    code,hs,bb,note=fetch('POST',APP+'/api/quote',hh,json.dumps(b).encode())
+    P('Q %-12s -> %s %s' % (nm, code, bb[:700].decode('utf-8','replace').replace('\n',' ')))
+for nm,u in [('prices','/api/prices/gas'),('prices_post','/api/prices/gas')]:
+    code,hs,bb,note=fetch('GET' if nm=='prices' else 'POST',APP+u,ORIG)
+    P('Q %-12s -> %s %s' % (nm, code, bb[:200].decode('utf-8','replace').replace('\n',' ')))
+for nm,u,h in [('loopscale_lend_noorigin','/api/loopscale/lend-vaults',{}),('loopscale_earn_noorigin','/api/loopscale/earn-vaults',{}),('indexer_post','/api/indexer',{})]:
+    code,hs,bb,note=fetch('POST' if 'indexer' in nm else 'GET',APP+u,dict(h,**{'Content-Type':'application/json'}),b'{}')
+    P('Q %-24s -> %s %s' % (nm, code, bb[:150].decode('utf-8','replace').replace('\n',' ')))
+P('### DAWN PROBE9 DONE')
 LOG.close()
