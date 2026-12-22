@@ -1,0 +1,24 @@
+name: probe5
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - name: run probe5
+        run: python3 probe5.py
+      - name: push data branch
+        run: |
+          git config user.email probe@users.noreply.github.com
+          git config user.name probe
+          git checkout -B w2-data5
+          rm -rf out5 && cp -r /tmp/out5 ./out5
+          git add -A out5
+          git commit -m "probe5 data $(date -u +%FT%TZ)" || true
+          git push -f origin w2-data5
